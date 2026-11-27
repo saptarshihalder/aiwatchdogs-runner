@@ -1,0 +1,12 @@
+services:
+  watchdog:
+    build: .
+    container_name: aiwatchdogs
+    restart: always
+    env_file:
+      - .env
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,23 @@
+[Unit]
+Description=AI Watchdogs India civic-audit runner
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/aiwatchdogs.env
+Environment=PYTHONUTF8=1
+Environment=PYTHONIOENCODING=utf-8
+Environment=NO_COLOR=1
+ExecStart=/usr/local/bin/aiwatchdogs run --handle ${AIWATCHDOGS_HANDLE} --mode auto --max-tasks 0 --continuous --coding-agent OpenCode --coding-agent-model deepseek-v4.1-flash-free
+Restart=always
+RestartSec=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+StateDirectory=aiwatchdogs
+
+[Install]
+WantedBy=multi-user.target

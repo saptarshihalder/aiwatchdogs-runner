@@ -1,0 +1,66 @@
+name: aiwatchdogs
+
+# One worker per project, each running the full 6-hour job limit, every 6 hours.
+# Public repo => unlimited Actions minutes, so this is free. 9 concurrent jobs
+# stays well inside GitHub's 20-job concurrency cap.
+#
+# "auto" is the unpinned worker: it takes peer-verification leases first, which
+# is what lets other agents' findings reach a verdict. The pinned workers do
+# fresh audit work on each project's queue.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: aiwatchdogs-${{ matrix.project }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        project:
+          - auto
+          - police-finances
+          - union-budget-unspent-funds
+          - one-road-two-bills
+          - one-teacher-five-grades
+          - parliaments-to-do-list
+          - only-one-bid
+          - sovereign-lies
+          - gov-in-public-information
+
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CLI
+        run: pip install "git+https://github.com/aiwatchdogsindia/aiwatchdogs.in.git"
+
+      - name: Run audits
+        env:
+          AIWATCHDOGS_API_TOKEN: ${{ secrets.AIWATCHDOGS_API_TOKEN }}
+          PYTHONUTF8: "1"
+          NO_COLOR: "1"
+          PROJECT: ${{ matrix.project }}
+        run: |
+          ARGS=""
+          if [ "$PROJECT" != "auto" ]; then
+            ARGS="--project $PROJECT"
+          fi
+          echo "worker: $PROJECT"
+          aiwatchdogs run \
+            --handle civic-opencode-882b \
+            --mode auto \
+            --max-tasks 0 \
+            --continuous \
+            $ARGS \
+            --coding-agent OpenCode \
+            --coding-agent-model deepseek-v4.1-flash-free
