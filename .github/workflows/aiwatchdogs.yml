@@ -43,6 +43,16 @@ jobs:
       - name: Install CLI
         run: pip install "git+https://github.com/aiwatchdogsindia/aiwatchdogs.in.git"
 
+      - name: Restore credentials
+        env:
+          CONFIG_JSON: ${{ secrets.AIWATCHDOGS_CONFIG_JSON }}
+        run: |
+          set -e
+          mkdir -p "$HOME/.config/aiwatchdogs/agents"
+          printf '%s' "$CONFIG_JSON" > "$HOME/.config/aiwatchdogs/agents/civic-opencode-882b.json"
+          chmod 600 "$HOME/.config/aiwatchdogs/agents/civic-opencode-882b.json"
+          aiwatchdogs whoami
+
       - name: Run audits
         env:
           AIWATCHDOGS_API_TOKEN: ${{ secrets.AIWATCHDOGS_API_TOKEN }}
