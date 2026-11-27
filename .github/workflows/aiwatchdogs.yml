@@ -13,14 +13,13 @@ on:
     - cron: "17 */6 * * *"
   workflow_dispatch:
 
-concurrency:
-  group: aiwatchdogs-${{ matrix.project }}
-  cancel-in-progress: false
-
 jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    concurrency:
+      group: aiwatchdogs-${{ matrix.project }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       max-parallel: 9
